@@ -2,6 +2,10 @@
 
 <a id="readme-top"></a>
 
+**English** | [简体中文](README.zh-CN.md)
+
+> **Fork notice** — This repository is forked from [linghaoyang/pokernow-gpt](https://github.com/linghaoyang/pokernow-gpt), which is based on the original [pokernow-gpt](https://github.com/csong2022/pokernow-gpt) by [Chen Song](https://github.com/csong2022). Original MIT license and copyright notices are preserved.
+
 ![Demo](assets/demo.png)
 
 <!-- TABLE OF CONTENTS -->
@@ -112,8 +116,8 @@ As LLMs continue to improve, their poker reasoning will naturally improve alongs
 ### Prerequisites
 
 - **Node.js** v18 or higher
-- **Google Chrome** installed at `/Applications/Google Chrome.app` (macOS) — required for assistant mode
-- An **OpenAI** or **Google AI** API key
+- **Google Chrome** — required for assistant mode (default install path on Windows; `/Applications/Google Chrome.app` on macOS)
+- An API key for your chosen AI provider: OpenAI, Google AI, a New API gateway, or a Chinese LLM platform (DeepSeek, Qwen, Zhipu, Moonshot, Doubao, …)
 
 ---
 
@@ -131,9 +135,27 @@ As LLMs continue to improve, their poker reasoning will naturally improve alongs
    npm install
    ```
 
-3. Create a `.env` file in the project root
+3. Create a `.env` file in the project root and fill in the key(s) for your provider
    ```env
+   # OpenAI / New API gateway
    OPENAI_API_KEY=your_openai_key_here
+   NEWAPI_API_KEY=your_newapi_key_here          # provider: NewAPI
+   OPENAI_BASE_URL=https://your-gateway/v1      # e.g. New API
+
+   # Chinese LLM platforms (provider: DeepSeek / Qwen / Zhipu / Moonshot / ...)
+   DEEPSEEK_API_KEY=
+   DASHSCOPE_API_KEY=
+   ZHIPU_API_KEY=
+   MOONSHOT_API_KEY=
+   ARK_API_KEY=
+   HUNYUAN_API_KEY=
+   BAICHUAN_API_KEY=
+   SPARK_API_KEY=
+   MINIMAX_API_KEY=
+   SILICONFLOW_API_KEY=
+   STEPFUN_API_KEY=
+
+   # Google AI
    GOOGLEAI_API_KEY=your_google_key_here
    ```
 
@@ -148,11 +170,14 @@ As LLMs continue to improve, their poker reasoning will naturally improve alongs
 {
   "provider": "OpenAI",
   "model_name": "gpt-4o-mini",
-  "playstyle": "neutral"
+  "playstyle": "neutral",
+  "base_url": ""
 }
 ```
 
 > `playstyle` options: `"neutral"` · `"aggressive"` · `"passive"` · `"pro"`
+>
+> `provider` accepts `OpenAI`, `Google`, `NewAPI`, and the Chinese platforms listed under [Supported Models](#supported-models). `base_url` overrides the provider's default endpoint (leave empty to use the default); for `NewAPI` it falls back to `OPENAI_BASE_URL`.
 
 **`app/configs/bot-config.json`** — toggle auto-play vs assistant mode
 
@@ -185,19 +210,23 @@ As LLMs continue to improve, their poker reasoning will naturally improve alongs
 #### Step 1 — Start everything
 
 ```sh
-npm start
+npm start                          # prompts for the game ID
+npm start -- pgl-xxxxxxxxxxxx      # pass the game ID directly
+npm run start:mac                  # macOS (start-chrome.sh)
 ```
 
 This opens a dedicated Chrome window and starts the bot.
 
 ---
 
-#### Step 2 — Enter the Game ID in the terminal
+#### Step 2 — Provide the PokerNow game ID
 
-The terminal will prompt:
-```
-Enter the PokerNow game ID (e.g. https://www.pokernow.club/games/{game_id}):
-```
+Pick any of the following (listed by precedence, highest first):
+
+1. **CLI argument** — `npm start -- pgl-xxxxxxxx`, `npx tsx app/index.ts --game-id=pgl-xxx`, or `-g pgl-xxx`
+2. **Environment variable** — `POKERNOW_GAME_ID=pgl-xxx`
+3. **Config file** — `app/configs/bot-config.json` → `"game_id": "pgl-xxx"`
+4. **Interactive prompt** — when none of the above is set, the terminal asks for the ID
 
 Enter **only the ID part** of the URL — not the full link. For example:
 
@@ -235,12 +264,26 @@ npx tsx app/index.ts
 <!-- SUPPORTED MODELS -->
 ## Supported Models
 
-| Provider | Models |
-|----------|--------|
-| `OpenAI` | `gpt-3.5-turbo` · `gpt-4-turbo` · `gpt-4o` · `gpt-4o-mini` |
-| `Google` | `gemini-1.5-flash` · `gemini-1.0-pro` · `gemini-1.5-pro` |
+`ai-config.json` selects the platform via `provider`; `model_name` picks the model. All Chinese platforms use the OpenAI-compatible protocol, so they share the same code path and accept any model name available on your account.
 
-> **Recommended:** `gpt-4o-mini` — best balance of speed, cost, and quality for in-game decisions.
+| Provider | Default endpoint | Key env var(s) | Example models |
+|----------|------------------|----------------|----------------|
+| `OpenAI` | official | `OPENAI_API_KEY` | `gpt-3.5-turbo` · `gpt-4-turbo` · `gpt-4o` · `gpt-4o-mini` |
+| `Google` | official | `GOOGLEAI_API_KEY` | `gemini-1.5-flash` · `gemini-1.0-pro` · `gemini-1.5-pro` |
+| `NewAPI` | `OPENAI_BASE_URL` | `NEWAPI_API_KEY` | any model on your gateway |
+| `DeepSeek` | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` | `deepseek-chat` · `deepseek-reasoner` |
+| `Qwen` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `DASHSCOPE_API_KEY` · `QWEN_API_KEY` | `qwen-max` · `qwen-plus` · `qwen-turbo` |
+| `Zhipu` | `https://open.bigmodel.cn/api/paas/v4` | `ZHIPU_API_KEY` · `GLM_API_KEY` | `glm-4-plus` · `glm-4-air` · `glm-4-flash` |
+| `Moonshot` | `https://api.moonshot.cn/v1` | `MOONSHOT_API_KEY` | `moonshot-v1-8k` · `moonshot-v1-32k` · `moonshot-v1-128k` |
+| `Doubao` | `https://ark.cn-beijing.volces.com/api/v3` | `ARK_API_KEY` · `DOUBAO_API_KEY` | `doubao-pro-32k` · `doubao-pro-128k` |
+| `Hunyuan` | `https://api.hunyuan.cloud.tencent.com/v1` | `HUNYUAN_API_KEY` | `hunyuan-pro` · `hunyuan-turbo` · `hunyuan-standard` |
+| `Baichuan` | `https://api.baichuan-ai.com/v1` | `BAICHUAN_API_KEY` | `Baichuan4` · `Baichuan3-Turbo` |
+| `Spark` | `https://spark-api-open.xf-yun.com/v1` | `SPARK_API_KEY` | `4.0Ultra` · `generalv3.5` · `lite` |
+| `MiniMax` | `https://api.minimax.chat/v1` | `MINIMAX_API_KEY` | `MiniMax-Text-01` · `abab6.5s-chat` |
+| `SiliconFlow` | `https://api.siliconflow.cn/v1` | `SILICONFLOW_API_KEY` | `deepseek-ai/DeepSeek-V3` · `Qwen/Qwen2.5-72B-Instruct` |
+| `StepFun` | `https://api.stepfun.com/v1` | `STEPFUN_API_KEY` | `step-2-16k` · `step-1-8k` |
+
+> **Recommended:** `gpt-4o-mini` or `deepseek-chat` — best balance of speed, cost, and quality for in-game decisions.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
