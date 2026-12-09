@@ -20,6 +20,22 @@ const ai_config: AIConfig = ai_config_json;
 const bot_config: BotConfig = bot_config_json;
 const webdriver_config: WebDriverConfig = webdriver_config_json;
 
+// Game ID source: CLI argument (--game-id=x, -g x, or positional) when provided.
+function getGameIdFromArgs(): string {
+    const args = process.argv.slice(2);
+    for (let i = 0; i < args.length; i++) {
+        if (args[i] === "--game-id" || args[i] === "-g") {
+            return (args[i + 1] ?? "").trim();
+        }
+        if (args[i].startsWith("--game-id=")) {
+            return args[i].substring("--game-id=".length).trim();
+        }
+    }
+    // First positional argument (e.g. `npm start -- pgl-xxxx`) is treated as the game ID.
+    const positional = args.find(arg => !arg.startsWith("-"));
+    return (positional ?? "").trim();
+}
+
 function init(): string {
     dotenv.config();
     if (bot_config.assistant_mode) {
@@ -32,6 +48,15 @@ function init(): string {
         console.log(" Once seated, AI monitors the game and shows a");
         console.log(" suggestion in the top-right on your turn.");
         console.log("=================================================\n");
+    }
+    // Non-interactive startup: CLI argument > POKERNOW_GAME_ID env var > bot-config.json.
+    const configured_game_id = getGameIdFromArgs()
+        || process.env.POKERNOW_GAME_ID?.trim()
+        || bot_config.game_id?.trim()
+        || "";
+    if (configured_game_id) {
+        console.log(`Using game ID: ${configured_game_id}`);
+        return configured_game_id;
     }
     return io("Enter the PokerNow game ID (e.g. https://www.pokernow.club/games/{game_id}): ");
 }
@@ -71,7 +96,7 @@ const bot_manager = async function() {
 
     const ai_service_factory = new AIServiceFactory();
     ai_service_factory.printSupportedModels();
-    const ai_service = ai_service_factory.createAIService(ai_config.provider, ai_config.model_name, ai_config.playstyle);
+    const ai_service = ai_service_factory.createAIService(ai_config.provider, ai_config.model_name, ai_config.playstyle, ai_config.base_url);
     console.log(`Created AI service: ${ai_config.provider} ${ai_config.model_name} with playstyle: ${ai_config.playstyle}`);
     ai_service.init();
 

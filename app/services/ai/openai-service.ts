@@ -5,9 +5,19 @@ import { getPromptFromPlaystyle, parseResponse} from "../../helpers/ai-query-hel
 
 export class OpenAIService extends AIService {
     private agent!: OpenAI;
+    private base_url?: string;
+
+    constructor(api_key: string, model: string, playstyle: string, base_url?: string) {
+        super(api_key, model, playstyle);
+        this.base_url = base_url;
+    }
 
     init(): void {
-        this.agent = new OpenAI({ apiKey: this.getAPIKey() });
+        // A custom base URL points the OpenAI SDK at an OpenAI-compatible gateway (e.g. New API).
+        this.agent = new OpenAI({
+            apiKey: this.getAPIKey(),
+            ...(this.base_url ? { baseURL: this.base_url } : {})
+        });
     }
     
     //takes an already created query and passes it into chatGPT if it is the first action,

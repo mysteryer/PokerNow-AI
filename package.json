@@ -4,7 +4,8 @@
   "main": "app/index.ts",
   "type": "module",
   "scripts": {
-    "start": "bash start-chrome.sh && npx tsx app/index.ts",
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File start-chrome.ps1 && npx tsx app/index.ts",
+    "start:mac": "bash start-chrome.sh && npx tsx app/index.ts",
     "test": "mocha -r dotenv/config --timeout 5000"
   },
   "keywords": [],
